@@ -2983,6 +2983,7 @@ void ObjectMgr::LoadItemTemplates()
         itemTemplate.Quality                   = uint32(fields[6].GetUInt8());
         itemTemplate.Flags[0]                  = fields[7].GetUInt32();
         itemTemplate.Flags[1]                  = fields[8].GetUInt32();
+        //itemTemplate.Flags2                    = fields[8].GetUInt32();
         itemTemplate.BuyCount                  = uint32(fields[9].GetUInt8());
         itemTemplate.BuyPrice                  = int32(fields[10].GetInt64());
         itemTemplate.SellPrice                 = fields[11].GetUInt32();
@@ -3164,6 +3165,22 @@ void ObjectMgr::LoadItemTemplates()
                     entry, ITEM_FLAG2_FACTION_ALLIANCE, ITEM_FLAG2_FACTION_HORDE);
         }
         else if (itemTemplate.HasFlag(ITEM_FLAG2_FACTION_ALLIANCE))
+        
+        /*
+        if (itemTemplate.Flags2 & ITEM_FLAG2_FACTION_HORDE)
+        {
+            if (FactionEntry const* faction = sFactionStore.LookupEntry(HORDE))
+                if ((itemTemplate.AllowableRace & faction->ReputationRaceMask[0]) == 0)
+                    TC_LOG_ERROR("sql.sql", "Item (Entry: {}) has value ({}) in `AllowableRace` races, not compatible with ITEM_FLAG2_FACTION_HORDE ({}) in Flags field, item cannot be equipped or used by these races.",
+                        entry, itemTemplate.AllowableRace, ITEM_FLAG2_FACTION_HORDE);
+
+            if (itemTemplate.Flags2 & ITEM_FLAG2_FACTION_ALLIANCE)
+                TC_LOG_ERROR("sql.sql", "Item (Entry: {}) has value ({}) in `Flags2` flags (ITEM_FLAG2_FACTION_ALLIANCE) and ITEM_FLAG2_FACTION_HORDE ({}) in Flags field, this is a wrong combination.",
+                    entry, ITEM_FLAG2_FACTION_ALLIANCE, ITEM_FLAG2_FACTION_HORDE);
+        }
+        else if (itemTemplate.Flags2 & ITEM_FLAG2_FACTION_ALLIANCE)
+            */
+
         {
             if (FactionEntry const* faction = sFactionStore.LookupEntry(ALLIANCE))
                 if ((itemTemplate.AllowableRace & faction->ReputationRaceMask[0]) == 0)

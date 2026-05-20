@@ -608,6 +608,7 @@ struct TC_GAME_API ItemTemplate
     uint32 DisplayInfoID;                                   // id from ItemDisplayInfo.dbc
     uint32 Quality;
     std::array<uint32, MAX_ITEM_PROTO_FLAGS> Flags;
+    //uint32 Flags2;
     uint32 BuyCount;
     int32  BuyPrice;
     uint32 SellPrice;
@@ -703,6 +704,7 @@ struct TC_GAME_API ItemTemplate
 
     inline bool HasFlag(ItemFlags flag) const { return (Flags[0] & flag) != 0; }
     inline bool HasFlag(ItemFlags2 flag) const { return (Flags[1] & flag) != 0; }
+    //inline bool HasFlag(ItemFlags2 flag) const { return (Flags[1] & flag) != 0; } --- some flags were moved to Flags2, but not all, so we need both checks
     inline bool HasFlag(ItemFlagsCustom customFlag) const { return (FlagsCu & customFlag) != 0; }
 
     void InitializeQueryData();

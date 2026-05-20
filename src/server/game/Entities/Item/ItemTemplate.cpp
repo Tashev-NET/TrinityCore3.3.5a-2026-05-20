@@ -175,6 +175,7 @@ WorldPacket ItemTemplate::BuildQueryData(LocaleConstant loc) const
     response.Stats.DisplayInfoID = DisplayInfoID;
     response.Stats.Quality = Quality;
     response.Stats.Flags = Flags;
+    //response.Stats.Flags2 = Flags2;
     response.Stats.BuyPrice = BuyPrice;
     response.Stats.SellPrice = SellPrice;
     response.Stats.InventoryType = InventoryType;
