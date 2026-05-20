@@ -210,6 +210,7 @@ WorldPacket const* WorldPackets::Query::QueryItemSingleResponse::Write()
         _worldPacket << Stats.DisplayInfoID;
         _worldPacket << Stats.Quality;
         _worldPacket.append(Stats.Flags.data(), Stats.Flags.size());
+        //_worldPacket << Stats.Flags2;
         _worldPacket << Stats.BuyPrice;
         _worldPacket << Stats.SellPrice;
         _worldPacket << Stats.InventoryType;

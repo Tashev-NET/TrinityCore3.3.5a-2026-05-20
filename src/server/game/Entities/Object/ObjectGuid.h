@@ -24,7 +24,9 @@
 #include <array>
 #include <functional>
 #include <list>
+#include <memory>
 #include <set>
+#include <stdexcept>
 #include <string>
 #include <type_traits>
 #include <unordered_set>
@@ -143,6 +145,15 @@ class TC_GAME_API ObjectGuid
 
         constexpr ObjectGuid() = default;
 
+        template<HighGuid type>
+        static typename std::enable_if<ObjectGuidTraits<type>::MapSpecific, ObjectGuid>::type Create(uint32 entry, LowType counter) { return MapSpecific(type, entry, counter); }
+
+        //ObjectGuid() : _guid(0) { }
+        explicit ObjectGuid(uint64 guid) : _guid(guid) { }
+        ObjectGuid(HighGuid hi, uint32 entry, LowType counter) : _guid(counter ? uint64(counter) | (uint64(entry) << 24) | (uint64(hi) << 48) : 0) { }
+        ObjectGuid(HighGuid hi, LowType counter) : _guid(counter ? uint64(counter) | (uint64(hi) << 48) : 0) { }
+
+        operator uint64() const { return _guid; }
         PackedGuidReader ReadAsPacked() { return PackedGuidReader(*this); }
 
         uint64 GetRawValue() const { return _guid; }
@@ -151,6 +162,7 @@ class TC_GAME_API ObjectGuid
 
         PackedGuidWriter WriteAsPacked() const { return PackedGuidWriter(*this); }
 
+        //uint64   GetRawValue() const { return _guid; }
         HighGuid GetHigh() const { return HighGuid((_guid >> 48) & 0x0000FFFF); }
         uint32 GetEntry() const { return HasEntry() ? uint32((_guid >> 24) & UI64LIT(0x0000000000FFFFFF)) : 0; }
         LowType GetCounter()  const
@@ -216,7 +228,7 @@ class TC_GAME_API ObjectGuid
         std::strong_ordering operator<=>(ObjectGuid const& right) const = default;
 
         static std::string_view GetTypeName(HighGuid high);
-        std::string_view GetTypeName() const { return !IsEmpty() ? GetTypeName(GetHigh()) : "None"; }
+        std::string_view GetTypeName() const { return !this->IsEmpty() ? this->GetTypeName(this->GetHigh()) : "None"; }
         std::string ToString() const;
         std::string ToHexString() const;
 
@@ -249,9 +261,9 @@ class TC_GAME_API ObjectGuid
             }
         }
 
-        bool HasEntry() const { return HasEntry(GetHigh()); }
+        bool HasEntry() const { return HasEntry(this->GetHigh()); }
 
-        explicit ObjectGuid(uint64 guid) : _guid(guid) { }
+        //explicit ObjectGuid(uint64 guid) : _guid(guid) { }
 
         uint64 _guid = 0;
 };
@@ -311,13 +323,26 @@ struct std::hash<ObjectGuid>
 {
     size_t operator()(ObjectGuid const& key) const noexcept
     {
-        return std::hash<uint64>()(key.GetRawValue());
+        return std::hash<uint64>()(static_cast<uint64>(key));
     }
 };
 
 template <>
 struct fmt::formatter<ObjectGuid, char, void> : Trinity::NoArgFormatterBase
 {
+    template <typename ParseContext>
+    constexpr auto parse(ParseContext& ctx) -> decltype(ctx.begin())
+    {
+        auto begin = ctx.begin(), end = ctx.end();
+        if (begin == end)
+            return begin;
+
+        if (*begin != '}')
+            throw std::invalid_argument("invalid type specifier");
+
+        return begin;
+    }
+
     template <typename FormatContext>
     auto format(ObjectGuid const& guid, FormatContext& ctx) const -> decltype(ctx.out());
 };
